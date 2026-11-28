@@ -144,6 +144,12 @@ def save_rejected(cur, rejected: pd.DataFrame) -> None:
             product_id = EXCLUDED.product_id, quantity = EXCLUDED.quantity,
             unit_price = EXCLUDED.unit_price, status = EXCLUDED.status,
             rejected_at = now()
+        WHERE (rejected_orders.order_id, rejected_orders.reason, rejected_orders.order_ts,
+               rejected_orders.customer_id, rejected_orders.product_id,
+               rejected_orders.quantity, rejected_orders.unit_price, rejected_orders.status)
+              IS DISTINCT FROM
+              (EXCLUDED.order_id, EXCLUDED.reason, EXCLUDED.order_ts, EXCLUDED.customer_id,
+               EXCLUDED.product_id, EXCLUDED.quantity, EXCLUDED.unit_price, EXCLUDED.status)
     """, _rows(rejected[cols]))
 
 
